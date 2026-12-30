@@ -1,5 +1,7 @@
 # SentinelX
 
+[![CI](https://github.com/Anurag22060/SentinelX/actions/workflows/ci.yml/badge.svg)](https://github.com/Anurag22060/SentinelX/actions/workflows/ci.yml)
+
 **Intelligent Financial Fraud Detection & Risk Management Platform**
 
 A portfolio project with a working fraud-monitoring application and an independent Java test automation framework for it.
