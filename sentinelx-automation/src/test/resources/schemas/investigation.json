@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["reference","status","priority","alertReference","allowedTransitions","history"],
+  "properties": {"reference":{"type":"string","pattern":"^INV-"},"status":{"enum":["OPEN","UNDER_INVESTIGATION","CONFIRMED_FRAUD","FALSE_POSITIVE","CLOSED"]},"history":{"type":"array","minItems":1}}
+}

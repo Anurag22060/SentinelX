@@ -1,0 +1,14 @@
+[
+  {"override": {"amount": -10}, "code": "VALIDATION_FAILED", "field": "amount"},
+  {"override": {"amount": 0}, "code": "VALIDATION_FAILED", "field": "amount"},
+  {"override": {"amount": 1.001}, "code": "VALIDATION_FAILED", "field": "amount"},
+  {"override": {"amount": 1000000001}, "code": "VALIDATION_FAILED", "field": "amount"},
+  {"override": {"amount": null}, "code": "VALIDATION_FAILED", "field": "amount"},
+  {"override": {"currency": "XYZ"}, "code": "VALIDATION_FAILED", "field": "currency"},
+  {"override": {"accountNumber": ""}, "code": "VALIDATION_FAILED", "field": "accountNumber"},
+  {"override": {"merchant": " "}, "code": "VALIDATION_FAILED", "field": "merchant"},
+  {"override": {"country": "United States"}, "code": "VALIDATION_FAILED", "field": "country"},
+  {"override": {"deviceId": null}, "code": "VALIDATION_FAILED", "field": "deviceId"},
+  {"override": {"type": "GIFT"}, "code": "MALFORMED_REQUEST"},
+  {"override": {"amount": "ten"}, "code": "MALFORMED_REQUEST"}
+]

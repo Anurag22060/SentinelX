@@ -1,0 +1,12 @@
+[
+  {"role": "AUDITOR", "method": "POST", "path": "/api/transactions", "body": {"accountNumber": "SX0000000000", "amount": 1, "currency": "USD", "type": "PAYMENT", "merchant": "M", "country": "US", "deviceId": "d"}},
+  {"role": "INVESTIGATOR", "method": "POST", "path": "/api/accounts", "body": {"holderName": "X", "currency": "USD", "openingBalance": 1, "homeCountry": "US"}},
+  {"role": "AUDITOR", "method": "POST", "path": "/api/accounts/SX0000000000/freeze", "body": {"reason": "x"}},
+  {"role": "INVESTIGATOR", "method": "PATCH", "path": "/api/transactions/TXN-NONE/reject"},
+  {"role": "AUDITOR", "method": "POST", "path": "/api/investigations", "body": {"alertReference": "ALT-NONE"}},
+  {"role": "FRAUD_ANALYST", "method": "GET", "path": "/api/users"},
+  {"role": "FRAUD_ANALYST", "method": "GET", "path": "/api/audit-logs"},
+  {"role": "INVESTIGATOR", "method": "POST", "path": "/api/fraud/devices", "body": {"deviceId": "d", "reason": "r"}},
+  {"role": "AUDITOR", "method": "DELETE", "path": "/api/fraud/devices/d"},
+  {"role": "FRAUD_ANALYST", "method": "DELETE", "path": "/api/users/1"}
+]

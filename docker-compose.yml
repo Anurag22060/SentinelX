@@ -1,0 +1,65 @@
+# docker compose up --build                      -> application on http://localhost:5173
+# docker compose --profile test run --rm tests   -> full regression against the containers
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sentinelx
+      POSTGRES_USER: ${DB_USERNAME:-sentinelx}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d sentinelx"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/sentinelx
+      DB_USERNAME: ${DB_USERNAME:-sentinelx}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SENTINELX_SEED_PASSWORD: ${SENTINELX_SEED_PASSWORD:?set SENTINELX_SEED_PASSWORD in .env}
+      SENTINELX_SEED_DEMO_DATA: ${SENTINELX_SEED_DEMO_DATA:-true}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SENTINELX_GOOGLE_ADMIN_EMAIL: ${SENTINELX_GOOGLE_ADMIN_EMAIL:-}
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+  selenium:
+    profiles: [test]
+    image: selenium/standalone-chrome:latest
+    shm_size: 2g
+
+  tests:
+    profiles: [test]
+    build: ./sentinelx-automation
+    depends_on:
+      - frontend
+      - selenium
+    environment:
+      BASE_URL: http://frontend
+      API_URL: http://backend:8081
+      DB_URL: jdbc:postgresql://db:5432/sentinelx
+      DB_USERNAME: ${DB_USERNAME:-sentinelx}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      SENTINELX_SEED_PASSWORD: ${SENTINELX_SEED_PASSWORD}
+      SELENIUM_URL: http://selenium:4444/wd/hub
+    volumes:
+      - ./sentinelx-automation/target:/automation/target
+
+volumes:
+  pgdata:

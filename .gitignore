@@ -1,0 +1,14 @@
+.env
+.localdb/
+.run/
+target/
+node_modules/
+dist/
+*.log
+.idea/
+.vscode/
+allure-results/
+allure-report/
+# Machine-specific Maven settings and tool downloads
+.mvn/
+.allure/

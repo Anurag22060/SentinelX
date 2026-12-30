@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["accountNumber","holderName","currency","balance","availableBalance","status","riskScore","riskLevel"],
+  "properties": {"accountNumber":{"type":"string","pattern":"^SX[0-9]{10}$"},"balance":{"type":"number"},"status":{"enum":["ACTIVE","FROZEN","CLOSED"]},"riskScore":{"type":"integer","minimum":0,"maximum":100}}
+}

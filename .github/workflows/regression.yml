@@ -1,0 +1,35 @@
+name: Regression
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 19 * * *'   # 01:00 IST nightly
+
+jobs:
+  regression:
+    uses: ./.github/workflows/test-suite.yml
+    with: { profile: '', name: Full regression }
+
+  docker:
+    name: Docker-based regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate throwaway secrets
+        run: |
+          for name in DB_PASSWORD JWT_SECRET SENTINELX_SEED_PASSWORD; do
+            echo "$name=$(openssl rand -hex 32)" >> .env
+          done
+      - run: docker compose up -d --build --wait db
+      - run: docker compose up -d --build backend frontend
+      - run: timeout 180 bash -c 'until curl -sf http://localhost:8081/actuator/health >/dev/null; do sleep 3; done'
+      - run: docker compose --profile test run --build --rm tests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-regression-results
+          path: |
+            sentinelx-automation/target/allure-results
+            sentinelx-automation/target/screenshots
+      - if: always()
+        run: docker compose --profile test down -v

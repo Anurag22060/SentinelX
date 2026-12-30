@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #070d1c;
+  --surface: #0f1a30;
+  --surface-2: #16233f;
+  --line: #243456;
+  --ink: #eaf1ff;
+  --muted: #93a4c7;
+  --accent: #3987e5;
+  --accent-ink: #ffffff;
+  --cyan: #38c8dd;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #e5484d;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f5fb;
+  --surface: #ffffff;
+  --surface-2: #eef2fa;
+  --line: #dbe2ef;
+  --ink: #101a30;
+  --muted: #566589;
+  --accent: #1f6fd0;
+  --cyan: #0b8ca3;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-cyan: var(--cyan);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(1100px 500px at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
+    radial-gradient(800px 420px at -10% 110%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent), var(--bg);
+  background-attachment: fixed;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+@utility input {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  &:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+
+.meter-fill { transition: width 0.6s ease; }
+.pulse-dot { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

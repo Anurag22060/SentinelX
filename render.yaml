@@ -1,0 +1,53 @@
+# Render.com blueprint (free tier). Not yet deployed: it needs a Render account and a Git remote.
+databases:
+  - name: sentinelx-db
+    plan: free
+    databaseName: sentinelx
+    user: sentinelx
+
+services:
+  - type: web
+    name: sentinelx-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      # Render provides host/port/name separately; compose the JDBC URL in the dashboard:
+      # jdbc:postgresql://<host>:5432/sentinelx
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        fromDatabase: { name: sentinelx-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: sentinelx-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SENTINELX_SEED_PASSWORD
+        sync: false
+      - key: SENTINELX_SEED_DEMO_DATA
+        value: "true"
+      - key: SERVER_PORT
+        value: "8081"
+      - key: PORT
+        value: "8081"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: SENTINELX_GOOGLE_ADMIN_EMAIL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: sentinelx-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

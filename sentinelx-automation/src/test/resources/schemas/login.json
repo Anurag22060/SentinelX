@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["token","expiresAt","user"],
+  "properties": {"token":{"type":"string","minLength":20},"expiresAt":{"type":"string"},"user":{"type":"object","required":["id","username","role"]}}
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["totalTransactions","totalValue","suspiciousTransactions","blockedTransactions","highRiskAccounts","pendingInvestigations","openAlerts"],
+  "properties": {"totalTransactions":{"type":"integer","minimum":0},"totalValue":{"type":"number","minimum":0}}
+}

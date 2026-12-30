@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="SentinelX API smoke" data-provider-thread-count="4">
+    <listeners>
+        <listener class-name="com.sentinelx.automation.listeners.TestListener"/>
+        <listener class-name="com.sentinelx.automation.listeners.RetryTransformer"/>
+    </listeners>
+    <test name="API smoke" parallel="methods" thread-count="6">
+        <groups><run>
+            <include name="smoke"/>
+        </run></groups>
+        <packages>
+            <package name="com.sentinelx.automation.tests.api"/>
+            <package name="com.sentinelx.automation.tests.db"/>
+            <package name="com.sentinelx.automation.tests.e2e"/>
+        </packages>
+    </test>
+</suite>

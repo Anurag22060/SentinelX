@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.sentinelx</groupId>
+    <artifactId>sentinelx-automation</artifactId>
+    <version>1.0.0</version>
+    <name>SentinelX Automation</name>
+    <description>Black-box UI, API, database and BDD tests. Depends on a running SentinelX, not on its code.</description>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <selenium.version>4.55.0</selenium.version>
+        <testng.version>7.11.0</testng.version>
+        <cucumber.version>7.34.9</cucumber.version>
+        <restassured.version>5.5.7</restassured.version>
+        <allure.version>2.35.6</allure.version>
+        <aspectj.version>1.9.27</aspectj.version>
+
+        <!-- Overridden by the profiles below or on the command line. -->
+        <suite>regression</suite>
+        <tags>not @ignore</tags>
+    </properties>
+
+    <dependencies>
+        <dependency><groupId>org.seleniumhq.selenium</groupId><artifactId>selenium-java</artifactId><version>${selenium.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>org.testng</groupId><artifactId>testng</artifactId><version>${testng.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.cucumber</groupId><artifactId>cucumber-java</artifactId><version>${cucumber.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.cucumber</groupId><artifactId>cucumber-testng</artifactId><version>${cucumber.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.cucumber</groupId><artifactId>cucumber-picocontainer</artifactId><version>${cucumber.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.rest-assured</groupId><artifactId>rest-assured</artifactId><version>${restassured.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.rest-assured</groupId><artifactId>json-schema-validator</artifactId><version>${restassured.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.23.1</version><scope>test</scope></dependency>
+        <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.15</version><scope>test</scope></dependency>
+        <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-api</artifactId><version>0.13.0</version><scope>test</scope></dependency>
+        <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-impl</artifactId><version>0.13.0</version><scope>test</scope></dependency>
+        <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-jackson</artifactId><version>0.13.0</version><scope>test</scope></dependency>
+        <dependency><groupId>org.assertj</groupId><artifactId>assertj-core</artifactId><version>3.27.7</version><scope>test</scope></dependency>
+        <dependency><groupId>ch.qos.logback</groupId><artifactId>logback-classic</artifactId><version>1.5.38</version><scope>test</scope></dependency>
+        <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-testng</artifactId><version>${allure.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-cucumber7-jvm</artifactId><version>${allure.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-rest-assured</artifactId><version>${allure.version}</version><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+                <!-- All tests run through Failsafe below. -->
+                <configuration><skip>true</skip></configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
+            </plugin>
+            <!--
+              Failsafe runs both executions even when the first has failures; "verify" then fails the build.
+              TestNG and Cucumber run separately so each scenario is reported to Allure exactly once.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.5.6</version>
+                <configuration>
+                    <argLine>-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar" -Dfile.encoding=UTF-8</argLine>
+                    <systemPropertyVariables>
+                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                        <project.build.directory>${project.build.directory}</project.build.directory>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>testng</id>
+                        <goals><goal>integration-test</goal></goals>
+                        <configuration>
+                            <suiteXmlFiles><suiteXmlFile>src/test/resources/suites/${suite}.xml</suiteXmlFile></suiteXmlFiles>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>cucumber</id>
+                        <goals><goal>integration-test</goal></goals>
+                        <configuration>
+                            <includes><include>**/CucumberRunner.java</include></includes>
+                            <classpathDependencyExcludes>
+                                <classpathDependencyExclude>io.qameta.allure:allure-testng</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                            <systemPropertyVariables>
+                                <cucumber.filter.tags>${tags}</cucumber.filter.tags>
+                            </systemPropertyVariables>
+                            <reportsDirectory>${project.build.directory}/failsafe-reports/cucumber</reportsDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>verify</id>
+                        <goals><goal>verify</goal></goals>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency><groupId>org.apache.maven.surefire</groupId><artifactId>surefire-testng</artifactId><version>3.5.6</version></dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>fetch-weaver</id>
+                        <phase>process-test-resources</phase>
+                        <goals><goal>get</goal></goals>
+                        <configuration><artifact>org.aspectj:aspectjweaver:${aspectj.version}</artifact></configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>2.18.0</version>
+                <configuration>
+                    <reportVersion>2.35.1</reportVersion>
+                    <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile><id>smoke</id><properties><suite>smoke</suite><tags>@smoke</tags></properties></profile>
+        <profile><id>api</id><properties><suite>api</suite><tags>not @ui and not @ignore</tags></properties></profile>
+        <profile><id>api-smoke</id><properties><suite>api-smoke</suite><tags>@smoke and not @ui</tags></properties></profile>
+        <profile><id>ui</id><properties><suite>ui</suite><tags>@ui</tags></properties></profile>
+        <profile><id>ui-smoke</id><properties><suite>ui-smoke</suite><tags>@smoke and @ui</tags></properties></profile>
+    </profiles>
+</project>

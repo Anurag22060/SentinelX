@@ -1,0 +1,7 @@
+[
+  { "name": "Product defect (assertion failed)", "matchedStatuses": ["failed"], "messageRegex": "(?s).*(expected|Expecting|Expected).*" },
+  { "name": "UI synchronisation / locator", "matchedStatuses": ["broken", "failed"], "traceRegex": "(?s).*(TimeoutException|NoSuchElementException|StaleElementReferenceException).*" },
+  { "name": "Environment unavailable", "matchedStatuses": ["broken", "failed"], "traceRegex": "(?s).*(ConnectException|UnreachableBrowserException|SessionNotCreatedException|PSQLException).*" },
+  { "name": "Test code error", "matchedStatuses": ["broken"] },
+  { "name": "Skipped", "matchedStatuses": ["skipped"] }
+]

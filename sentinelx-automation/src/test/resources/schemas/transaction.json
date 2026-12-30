@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["reference","accountNumber","amount","currency","type","status","riskScore","riskLevel","ruleHits","timestamp"],
+  "properties": {"reference":{"type":"string","pattern":"^TXN-"},"amount":{"type":"number"},"status":{"enum":["APPROVED","FLAGGED","BLOCKED","REJECTED","FAILED"]},"riskScore":{"type":"integer","minimum":0,"maximum":100},"riskLevel":{"enum":["LOW","MEDIUM","HIGH","CRITICAL"]},"ruleHits":{"type":"array","items":{"type":"object","required":["ruleCode","score","explanation"]}}}
+}

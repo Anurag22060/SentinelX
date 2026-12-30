@@ -1,0 +1,45 @@
+# Reusable job: one test profile against a freshly started stack, with its Allure report.
+name: test-suite
+on:
+  workflow_call:
+    inputs:
+      profile: { type: string, required: true }
+      name: { type: string, required: true }
+
+jobs:
+  run:
+    name: ${{ inputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/sentinelx
+      DB_USERNAME: sentinelx
+      DB_PASSWORD: ci-only-${{ github.run_id }}
+      BASE_URL: http://127.0.0.1:5173
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: sentinelx
+          POSTGRES_USER: sentinelx
+          POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sentinelx" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/start-stack
+      - name: Run tests
+        run: mvn -B -f sentinelx-automation/pom.xml clean verify ${{ inputs.profile != '' && format('-P{0}', inputs.profile) || '' }}
+      - name: Build Allure report
+        if: always()
+        run: mvn -B -q -f sentinelx-automation/pom.xml allure:report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.name }}-report
+          path: |
+            sentinelx-automation/target/site/allure-maven-plugin
+            sentinelx-automation/target/screenshots
+            sentinelx-automation/target/logs
+            backend.log

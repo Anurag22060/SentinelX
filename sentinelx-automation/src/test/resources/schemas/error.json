@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["timestamp","status","code","message","path","fieldErrors"],
+  "properties": {"status":{"type":"integer"},"code":{"type":"string","pattern":"^[A-Z_]+$"},"message":{"type":"string"},"path":{"type":"string"},"fieldErrors":{"type":"array"}}
+}

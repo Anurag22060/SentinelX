@@ -1,0 +1,6 @@
+[
+  {"field": "holderName", "payload": {"currency": "USD", "openingBalance": 1, "homeCountry": "US"}},
+  {"field": "currency", "payload": {"holderName": "A", "currency": "BTC", "openingBalance": 1, "homeCountry": "US"}},
+  {"field": "openingBalance", "payload": {"holderName": "A", "currency": "USD", "openingBalance": -0.01, "homeCountry": "US"}},
+  {"field": "homeCountry", "payload": {"holderName": "A", "currency": "USD", "openingBalance": 1, "homeCountry": "usa"}}
+]
