@@ -1,6 +1,6 @@
 # CI/CD
 
-> These workflows have been checked for YAML syntax only. They have **not** run on GitHub, because the project has no remote repository yet.
+> `ci.yml` passes on GitHub. `regression.yml`, including its Docker job, has not run yet.
 
 | Workflow | Trigger | Jobs |
 |---|---|---|

@@ -66,7 +66,7 @@ Smoke, API-only and UI-only profiles are described in the [framework guide](docs
 | Item | State |
 |---|---|
 | Application and automation on Windows | Built and tested locally |
-| GitHub Actions | Written, never run (no remote repository yet) |
+| GitHub Actions | CI passing: build, unit tests, API smoke and UI smoke. Full regression workflow not yet run |
 | Docker | Written, never run (Docker not installed on the development machine) |
 | Public deployment | Not deployed; `render.yaml` is provided |
 
